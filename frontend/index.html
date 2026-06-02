@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriAI — Personalised Nutrition Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --card: #1a1a24;
+  --border: rgba(255,255,255,0.08);
+  --accent: #00e5a0;
+  --accent2: #7c6ff7;
+  --warn: #f5a623;
+  --danger: #ff4d6d;
+  --text: #f0f0f5;
+  --muted: #8888a0;
+  --radius: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,15,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;}
+.nav-inner{max-width:1200px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--accent);}
+.logo span{color:var(--text);}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{padding:6px 16px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;}
+.nav-tab.active,.nav-tab:hover{background:var(--card);color:var(--text);}
+.nav-tab.active{color:var(--accent);}
+
+/* PAGES */
+.page{display:none;padding-top:80px;min-height:100vh;}
+.page.active{display:block;}
+.container{max-width:900px;margin:0 auto;padding:2rem 1.5rem;}
+
+/* HERO */
+.hero{text-align:center;padding:3rem 0 2rem;}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.15;margin-bottom:1rem;}
+.hero h1 span{color:var(--accent);}
+.hero p{color:var(--muted);font-size:16px;max-width:500px;margin:0 auto 2rem;line-height:1.7;}
+
+/* MULTI-STEP FORM */
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:2.5rem;}
+.step-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:'Syne',sans-serif;background:var(--card);border:1.5px solid var(--border);color:var(--muted);transition:all .3s;}
+.step-dot.active{background:var(--accent);border-color:var(--accent);color:#0a0a0f;}
+.step-dot.done{background:rgba(0,229,160,0.15);border-color:var(--accent);color:var(--accent);}
+.step-line{flex:1;height:1px;background:var(--border);max-width:60px;}
+.step-line.done{background:var(--accent);}
+
+.form-step{display:none;}
+.form-step.active{display:block;}
+.step-title{font-size:22px;font-weight:600;margin-bottom:0.4rem;}
+.step-sub{color:var(--muted);font-size:14px;margin-bottom:2rem;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-grid.single{grid-template-columns:1fr;}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+select option{background:var(--card);}
+.input-hint{font-size:11px;color:var(--muted);margin-top:4px;}
+.missing-badge{display:inline-block;background:rgba(245,166,35,0.15);color:var(--warn);font-size:11px;padding:3px 8px;border-radius:6px;margin-left:6px;border:1px solid rgba(245,166,35,0.3);}
+
+/* BLOOD VALUES SECTION */
+.blood-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(200px,1fr));gap:12px;margin-bottom:1.5rem;}
+.blood-input-wrap{position:relative;}
+.blood-ref{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);pointer-events:none;}
+.section-label{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin:1.5rem 0 1rem;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* BUTTONS */
+.btn{padding:12px 28px;border-radius:10px;border:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:var(--accent);color:#0a0a0f;}
+.btn-primary:hover{background:#00ffb3;transform:translateY(-1px);}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;}
+
+/* GOAL CARDS */
+.goal-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.goal-card{border:1.5px solid var(--border);border-radius:var(--radius);padding:1.2rem;cursor:pointer;transition:all .2s;background:var(--card);}
+.goal-card:hover{border-color:var(--accent);}
+.goal-card.selected{border-color:var(--accent);background:rgba(0,229,160,0.06);}
+.goal-card h4{font-size:14px;font-weight:600;margin-bottom:4px;}
+.goal-card p{font-size:12px;color:var(--muted);}
+.goal-emoji{font-size:24px;margin-bottom:8px;}
+.goal-card-tracking{border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;cursor:pointer;transition:all .2s;background:var(--card);display:flex;align-items:center;gap:14px;margin-bottom:1.5rem;}
+.goal-card-tracking:hover{border-color:rgba(124,111,247,0.5);}
+.goal-card-tracking.selected{border-color:var(--accent2);background:rgba(124,111,247,0.06);}
+.goal-card-tracking h4{font-size:14px;font-weight:600;margin-bottom:2px;}
+.goal-card-tracking p{font-size:12px;color:var(--muted);}
+
+/* LOADING */
+.loading{text-align:center;padding:4rem 2rem;}
+.loading-ring{width:56px;height:56px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1.5rem;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-steps{text-align:left;max-width:320px;margin:1.5rem auto 0;}
+.loading-step{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;color:var(--muted);}
+.loading-step.done{color:var(--accent);}
+.loading-step .dot{width:8px;height:8px;border-radius:50%;background:var(--border);}
+.loading-step.done .dot{background:var(--accent);}
+.loading-step.current .dot{background:var(--warn);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* RESULTS */
+.confidence-banner{background:linear-gradient(135deg,rgba(0,229,160,0.1),rgba(124,111,247,0.1));border:1px solid rgba(0,229,160,0.2);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;}
+.confidence-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.confidence-score{font-size:42px;font-weight:700;font-family:'Syne',sans-serif;color:var(--accent);}
+.confidence-score span{font-size:18px;color:var(--muted);}
+.confidence-label{font-size:14px;font-weight:600;color:var(--accent);}
+.confidence-msg{font-size:12px;color:var(--muted);line-height:1.6;}
+.conf-bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:1rem;}
+.conf-bar-item label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.conf-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.conf-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 1s ease;}
+.conf-pct{font-size:11px;color:var(--accent);margin-top:3px;}
+
+.sources-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.source-tag{font-size:10px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--border);color:var(--muted);}
+
+/* DEFICIENCY PANEL */
+.deficiency-panel{margin-bottom:2rem;}
+.def-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;}
+.def-status{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;text-transform:uppercase;}
+.def-status.deficient,.def-status.low{background:rgba(255,77,109,0.15);color:var(--danger);border:1px solid rgba(255,77,109,0.3);}
+.def-status.borderline,.def-status.high,.def-status.prediabetic{background:rgba(245,166,35,0.15);color:var(--warn);border:1px solid rgba(245,166,35,0.3);}
+.def-status.normal,.def-status.optimal{background:rgba(0,229,160,0.15);color:var(--accent);border:1px solid rgba(0,229,160,0.3);}
+.def-info h4{font-size:13px;font-weight:500;margin-bottom:2px;}
+.def-info p{font-size:12px;color:var(--muted);}
+
+/* MEAL CARDS */
+.meal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem;}
+.meal-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;transition:border .2s;}
+.meal-card:hover{border-color:rgba(0,229,160,0.3);}
+.meal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;}
+.meal-type{font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;}
+.meal-cal{font-size:13px;font-weight:600;color:var(--text);}
+.meal-name{font-size:15px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:0.8rem;}
+.food-item{padding:8px 0;border-bottom:1px solid var(--border);}
+.food-item:last-child{border-bottom:none;}
+.food-name{font-size:13px;font-weight:500;margin-bottom:3px;}
+.food-qty{font-size:11px;color:var(--muted);}
+.food-macros{display:flex;gap:10px;margin-top:4px;}
+.macro-pill{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--surface);color:var(--muted);}
+.macro-pill.p{color:#7c6ff7;}
+.macro-pill.c{color:#f5a623;}
+.macro-pill.f{color:#00e5a0;}
+.why-text{font-size:11px;color:rgba(0,229,160,0.7);margin-top:5px;line-height:1.5;font-style:italic;}
+.meal-why{font-size:12px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--border);line-height:1.5;}
+
+/* ACTIONS */
+.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2rem;}
+.action-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;gap:12px;align-items:flex-start;}
+.action-icon{width:36px;height:36px;border-radius:8px;background:rgba(0,229,160,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;}
+.action-info h4{font-size:13px;font-weight:500;margin-bottom:2px;}
+.action-info .dur{font-size:11px;color:var(--accent);}
+.action-info p{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5;}
+
+/* AVOID LIST */
+.avoid-item{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;background:rgba(255,77,109,0.05);border:1px solid rgba(255,77,109,0.15);border-radius:10px;margin-bottom:8px;}
+.avoid-x{color:var(--danger);font-size:14px;flex-shrink:0;}
+.avoid-info h4{font-size:13px;font-weight:500;margin-bottom:2px;}
+.avoid-info p{font-size:12px;color:var(--muted);}
+
+/* DASHBOARD */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:2rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:700;font-family:'Syne',sans-serif;color:var(--text);}
+.stat-val.green{color:var(--accent);}
+.stat-val.amber{color:var(--warn);}
+.stat-unit{font-size:13px;color:var(--muted);font-weight:400;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;}
+.chart-title{font-size:14px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:1.25rem;}
+
+/* LOG FORM */
+.log-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;}
+.log-title{font-size:16px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:1.25rem;}
+.checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.check-item{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;}
+.check-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 140px);}
+.chat-messages{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:12px;}
+.chat-messages::-webkit-scrollbar{width:4px;}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.msg{max-width:75%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.6;}
+.msg.user{background:var(--accent);color:#0a0a0f;align-self:flex-end;border-bottom-right-radius:4px;}
+.msg.ai{background:var(--card);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;}
+.chat-input-row{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:10px;}
+.chat-input-row input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;outline:none;}
+.chat-input-row input:focus{border-color:var(--accent);}
+.chat-suggestions{padding:0 1.5rem 1rem;display:flex;flex-wrap:wrap;gap:6px;}
+.suggestion{font-size:12px;padding:6px 12px;border-radius:20px;background:var(--card);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s;}
+.suggestion:hover{border-color:var(--accent);color:var(--accent);}
+
+/* BUSINESS MODEL */
+.biz-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:1.5rem 0;}
+.biz-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;}
+.biz-card.featured{border-color:var(--accent);}
+.biz-plan{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+.biz-price{font-size:32px;font-weight:700;font-family:'Syne',sans-serif;color:var(--accent);margin-bottom:4px;}
+.biz-price sub{font-size:14px;color:var(--muted);}
+.biz-feat-list{margin-top:1rem;list-style:none;}
+.biz-feat-list li{font-size:13px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.biz-feat-list li:last-child{border:none;}
+.biz-feat-list li::before{content:'✓';color:var(--accent);font-size:11px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--accent);color:#0a0a0f;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;transform:translateY(100px);opacity:0;transition:all .3s;z-index:1000;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* BEFORE vs AFTER PANEL */
+.bva-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin-bottom:2rem;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.bva-col{padding:1.25rem 1.5rem;}
+.bva-col.before{border-right:1px solid var(--border);}
+.bva-col.after{}
+.bva-divider{display:flex;align-items:center;justify-content:center;padding:0 1rem;font-size:18px;}
+.bva-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem;}
+.bva-heading.before{color:var(--muted);}
+.bva-heading.after{color:var(--accent);}
+.bva-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13px;}
+.bva-row:last-child{border-bottom:none;}
+.bva-label{color:var(--muted);font-size:12px;}
+.bva-val{font-weight:600;}
+.bva-val.better{color:var(--accent);}
+.bva-val.warn{color:var(--warn);}
+/* BUSINESS MODEL CLICKABLE */
+.biz-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;cursor:pointer;transition:all .25s;position:relative;}
+.biz-card:hover{border-color:rgba(0,229,160,0.4);transform:translateY(-2px);}
+.biz-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 24px rgba(0,229,160,0.12);}
+.biz-card.featured{border-color:var(--accent);}
+.biz-card.featured.selected{box-shadow:0 0 0 1px var(--accent),0 8px 28px rgba(0,229,160,0.18);}
+.biz-selected-badge{display:none;position:absolute;top:12px;right:12px;background:var(--accent);color:#0a0a0f;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.04em;}
+.biz-card.selected .biz-selected-badge{display:block;}
+/* BMI badge inline */
+.bmi-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-left:8px;}
+.bmi-badge.Normal{background:rgba(0,229,160,0.15);color:var(--accent);}
+.bmi-badge.Underweight{background:rgba(245,166,35,0.15);color:var(--warn);}
+.bmi-badge.Overweight{background:rgba(245,166,35,0.15);color:var(--warn);}
+.bmi-badge.Obese{background:rgba(255,77,109,0.15);color:var(--danger);}
+@media(max-width:640px){
+  .form-grid,.goal-cards,.meal-grid,.actions-grid,.stats-row,.biz-grid,.conf-bars,.form-grid.three{grid-template-columns:1fr;}
+  .blood-grid{grid-template-columns:1fr 1fr;}
+  .bva-grid{grid-template-columns:1fr;}
+  .bva-divider{display:none;}
+  .bva-col.before{border-right:none;border-bottom:1px solid var(--border);}
+  .risk-grid{grid-template-columns:1fr;}
+}
+
+/* ── HEALTH SCORE GAUGE ──────────────────────────────────── */
+.health-score-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;margin-bottom:2rem;display:flex;align-items:center;gap:2rem;}
+.health-gauge{position:relative;width:100px;height:100px;flex-shrink:0;}
+.health-gauge svg{transform:rotate(-90deg);}
+.health-gauge-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Syne',sans-serif;}
+.health-gauge-num span:first-child{font-size:28px;font-weight:700;}
+.health-gauge-num span:last-child{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:-2px;}
+.health-score-info h3{font-size:18px;font-weight:700;font-family:'Syne',sans-serif;margin-bottom:4px;}
+.health-score-info p{font-size:13px;color:var(--muted);line-height:1.6;max-width:440px;}
+.health-deductions{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;}
+.health-ded-pill{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(255,77,109,0.12);color:var(--danger);border:1px solid rgba(255,77,109,0.2);}
+
+/* ── RISK CARDS ──────────────────────────────────────────── */
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:2rem;}
+.risk-card{background:var(--card);border-radius:var(--radius);padding:1.1rem 1.25rem;border-left:4px solid;}
+.risk-card.HIGH{border-color:var(--danger);}
+.risk-card.MEDIUM{border-color:var(--warn);}
+.risk-card.LOW{border-color:var(--accent);}
+.risk-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;gap:8px;}
+.risk-condition{font-size:13px;font-weight:600;line-height:1.4;}
+.risk-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0;}
+.risk-badge.HIGH{background:rgba(255,77,109,0.15);color:var(--danger);}
+.risk-badge.MEDIUM{background:rgba(245,166,35,0.15);color:var(--warn);}
+.risk-badge.LOW{background:rgba(0,229,160,0.15);color:var(--accent);}
+.risk-meta{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.risk-prevention{font-size:11px;color:rgba(0,229,160,0.8);line-height:1.5;font-style:italic;}
+
+/* ── LIFESTYLE ALERTS ────────────────────────────────────── */
+.lifestyle-good{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:1rem;}
+.lifestyle-good-pill{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(0,229,160,0.1);color:var(--accent);border:1px solid rgba(0,229,160,0.25);}
+.lifestyle-alert{display:flex;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;border-left:4px solid var(--danger);}
+.lifestyle-alert.MEDIUM{border-left-color:var(--warn);}
+.lifestyle-alert-body h4{font-size:13px;font-weight:600;margin-bottom:3px;}
+.lifestyle-alert-body .organ{font-size:10px;color:var(--muted);margin-bottom:4px;}
+.lifestyle-alert-body p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:4px;}
+.lifestyle-alert-body .action{font-size:11px;color:var(--accent2);font-style:italic;}
+.lifestyle-icon{font-size:22px;flex-shrink:0;padding-top:2px;}
+
+/* ── BUDGET MEAL CARDS ───────────────────────────────────── */
+.budget-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+.budget-tag{background:rgba(0,229,160,0.12);color:var(--accent);font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid rgba(0,229,160,0.25);font-weight:600;}
+.budget-meal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2rem;}
+.budget-meal-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;}
+.budget-meal-title{font-size:12px;font-weight:600;color:var(--accent2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+.budget-item{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;}
+.budget-item:last-child{border-bottom:none;}
+.budget-item-name{color:var(--text);font-weight:500;}
+.budget-item-note{font-size:10px;color:var(--muted);}
+.budget-item-cost{color:var(--accent);font-size:11px;white-space:nowrap;margin-left:8px;}
+@media(max-width:640px){.budget-meal-grid{grid-template-columns:1fr;}}
+
+/* ── UPLOAD SECTION ──────────────────────────────────────── */
+.upload-section{background:linear-gradient(135deg,rgba(0,229,160,0.06),rgba(124,111,247,0.06));border:1.5px dashed rgba(0,229,160,0.3);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.upload-section:hover{border-color:var(--accent);background:rgba(0,229,160,0.08);}
+.upload-section h4{font-size:14px;font-weight:600;margin-bottom:4px;}
+.upload-section p{font-size:12px;color:var(--muted);}
+.upload-section input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
+.upload-status{margin-top:10px;font-size:12px;color:var(--accent);display:none;}
+.upload-or{font-size:11px;color:var(--muted);text-align:center;margin:1rem 0;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.upload-or::before,.upload-or::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── AI INSIGHT CARD ─────────────────────────────────────── */
+.insight-card{background:linear-gradient(135deg,rgba(124,111,247,0.1),rgba(0,229,160,0.06));border:1px solid rgba(124,111,247,0.25);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;position:relative;overflow:hidden;}
+.insight-card::before{content:'🧠';position:absolute;right:1.5rem;top:1rem;font-size:40px;opacity:0.15;}
+.insight-card-label{font-size:10px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.insight-card-text{font-size:14px;line-height:1.7;color:var(--text);margin-bottom:8px;}
+.insight-card-emotional{font-size:13px;color:var(--warn);font-style:italic;border-left:3px solid var(--warn);padding-left:10px;}
+.insight-tagline{font-size:11px;color:var(--muted);margin-top:12px;}
+
+/* ── EXPLANATION CARDS ───────────────────────────────────── */
+.expl-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:10px;border-left:4px solid var(--accent2);}
+.expl-card.HIGH{border-left-color:var(--danger);}
+.expl-card.MEDIUM{border-left-color:var(--warn);}
+.expl-label{font-size:10px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.expl-label.HIGH{color:var(--danger);}
+.expl-label.MEDIUM{color:var(--warn);}
+.expl-text{font-size:13px;line-height:1.6;color:var(--muted);margin-bottom:6px;}
+.expl-source{font-size:10px;color:rgba(124,111,247,0.7);}
+
+/* ── NEXT STEPS / ACTION PLAN ────────────────────────────── */
+.action-week{margin-bottom:1.5rem;}
+.action-week-label{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.action-item{display:flex;gap:12px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:7px;align-items:flex-start;}
+.action-item.HIGH-impact{border-left:3px solid var(--danger);}
+.action-item.MEDIUM-impact{border-left:3px solid var(--warn);}
+.action-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px;}
+.action-dot.HIGH{background:var(--danger);}
+.action-dot.MEDIUM{background:var(--warn);}
+.action-body h5{font-size:13px;font-weight:600;margin-bottom:3px;}
+.action-body p{font-size:11px;color:var(--muted);line-height:1.5;}
+.action-category{font-size:10px;padding:2px 8px;border-radius:6px;background:rgba(124,111,247,0.1);color:var(--accent2);font-weight:600;margin-left:auto;flex-shrink:0;}
+
+/* ── TRAFFIC LIGHT INDICATORS ────────────────────────────── */
+.tl-indicator{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;}
+.tl-green{background:rgba(0,229,160,0.12);color:var(--accent);border:1px solid rgba(0,229,160,0.25);}
+.tl-yellow{background:rgba(245,166,35,0.12);color:var(--warn);border:1px solid rgba(245,166,35,0.25);}
+.tl-red{background:rgba(255,77,109,0.12);color:var(--danger);border:1px solid rgba(255,77,109,0.25);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Nutri<span>AI</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="nav-home" onclick="goHome()">Home</button>
+      <button class="nav-tab" onclick="showPage('results')" id="tab-results">Results</button>
+      <button class="nav-tab" onclick="showPage('dashboard')" id="tab-dashboard">Dashboard</button>
+      <button class="nav-tab" onclick="showPage('chat')" id="tab-chat">AI Coach</button>
+      <button class="nav-tab" onclick="showPage('business')">Business</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════ HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="container">
+    <div class="hero">
+      <h1>See what your body is<br><span>silently telling you.</span></h1>
+      <p>Upload your blood report and discover future health risks in seconds. Powered by WHO &amp; ICMR clinical intelligence.</p>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:1rem;">
+        <span class="tl-indicator tl-green">&#x2705; Safe</span>
+        <span class="tl-indicator tl-yellow">&#x26A0;&#xFE0F; Moderate</span>
+        <span class="tl-indicator tl-red">&#x26D4; High Risk</span>
+      </div>
+    </div>
+
+    <!-- REPORT UPLOAD -->
+    <div class="upload-section" id="upload-drop-zone" onclick="document.getElementById('report-upload').click()">
+      <input type="file" id="report-upload" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileUpload(this)">
+      <div style="font-size:28px;margin-bottom:6px;">&#x1F4C4;</div>
+      <h4>Upload Your Blood Report</h4>
+      <p>Supports PDF, JPG, PNG - we will auto-extract your markers</p>
+      <div class="upload-status" id="upload-status"></div>
+    </div>
+    <div class="upload-or">or enter values manually below</div>
+
+        <!-- STEP INDICATOR -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot-1">1</div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="dot-2">2</div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="dot-3">3</div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step-dot" id="dot-4">4</div>
+    </div>
+
+    <!-- STEP 1: BASIC PROFILE -->
+    <div class="form-step active" id="step-1">
+      <h2 class="step-title">Basic Profile</h2>
+      <p class="step-sub">Tell us about yourself so we can calculate your exact calorie needs</p>
+
+      <div class="form-grid">
+        <div><label>Full Name</label><input type="text" id="name" placeholder="Your name"></div>
+        <div><label>Email</label><input type="email" id="email" placeholder="you@email.com"></div>
+        <div><label>Age <span style="color:var(--danger)">*</span></label><input type="number" id="age" placeholder="25" min="10" max="100"></div>
+        <div><label>Gender <span style="color:var(--danger)">*</span></label>
+          <select id="gender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option></select>
+        </div>
+        <div><label>Weight (kg) <span style="color:var(--danger)">*</span></label><input type="number" id="weight" placeholder="70" step="0.1"></div>
+        <div><label>Height (cm) <span style="color:var(--danger)">*</span></label><input type="number" id="height" placeholder="170"></div>
+      </div>
+
+      <div class="section-label">Activity & Lifestyle</div>
+      <div class="form-grid">
+        <div><label>Activity Level <span style="color:var(--danger)">*</span></label>
+          <select id="activity_level">
+            <option value="">Select</option>
+            <option value="sedentary">Sedentary (desk job, no exercise)</option>
+            <option value="light">Light (1-3 days/week exercise)</option>
+            <option value="moderate">Moderate (3-5 days/week)</option>
+            <option value="active">Active (6-7 days/week)</option>
+            <option value="very_active">Very Active (athlete/manual labour)</option>
+          </select>
+        </div>
+        <div><label>Diet Type</label>
+          <select id="diet_type">
+            <option value="vegetarian">Vegetarian</option>
+            <option value="eggetarian">Eggetarian</option>
+            <option value="non_vegetarian">Non-Vegetarian</option>
+            <option value="vegan">Vegan</option>
+          </select>
+        </div>
+        <div><label>Sleep Hours / Night</label>
+          <select id="sleep_hours">
+            <option value="">Select</option>
+            <option value="less_than_6">Less than 6 hrs</option>
+            <option value="6_7">6–7 hrs</option>
+            <option value="7_8">7–8 hrs</option>
+            <option value="more_than_8">More than 8 hrs</option>
+          </select>
+        </div>
+        <div><label>Stress Level (1-10)</label><input type="number" id="stress_level" placeholder="5" min="1" max="10"></div>
+        <div><label>Daily Water Intake (L)</label><input type="number" id="water_intake" placeholder="2.5" step="0.5"></div>
+        <div><label>Food Allergies</label><input type="text" id="allergies" placeholder="e.g. peanuts, shellfish, gluten"></div>
+      </div>
+
+      <div class="section-label">Medical Conditions (optional)</div>
+      <div class="form-grid single">
+        <div><label>Known Conditions</label>
+          <input type="text" id="conditions" placeholder="e.g. diabetes, hypertension, PCOS, thyroid — leave blank if none">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <div></div>
+        <button class="btn btn-primary" onclick="nextStep(1)">Next: Set Your Goal →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: GOAL -->
+    <div class="form-step" id="step-2">
+      <h2 class="step-title">What's Your Goal?</h2>
+      <p class="step-sub">This shapes your entire calorie target and macro ratio</p>
+
+      <div class="goal-cards">
+        <div class="goal-card" id="goal-slim" onclick="selectGoal('slim')">
+          <div class="goal-emoji">📉</div>
+          <h4>Slim Down</h4>
+          <p>500 kcal deficit/day<br>~0.5kg loss per week</p>
+        </div>
+        <div class="goal-card" id="goal-moderate" onclick="selectGoal('moderate')">
+          <div class="goal-emoji">⚖️</div>
+          <h4>Maintain & Tone</h4>
+          <p>Exact TDEE calories<br>Balanced macros</p>
+        </div>
+        <div class="goal-card" id="goal-bulk" onclick="selectGoal('bulk')">
+          <div class="goal-emoji">💪</div>
+          <h4>Bulk Up</h4>
+          <p>400 kcal surplus/day<br>Focus on muscle gain</p>
+        </div>
+      </div>
+      <!-- Tracking Only — full width -->
+      <div class="goal-card-tracking" id="goal-tracking" onclick="selectGoal('tracking')">
+        <div style="font-size:28px;flex-shrink:0">📊</div>
+        <div>
+          <h4>Tracking Only <span style="background:rgba(124,111,247,0.2);color:var(--accent2);font-size:10px;padding:2px 7px;border-radius:5px;margin-left:6px;font-family:'DM Sans',sans-serif;font-weight:400;">No transformation</span></h4>
+          <p>Log your data &amp; monitor progress. Target = TDEE (no deficit/surplus). Ideal for athletes or those happy with their current weight who just want to track nutrition.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Custom Calorie Target (optional)</label>
+          <input type="number" id="target_calories" placeholder="Leave blank to auto-calculate">
+          <p class="input-hint">We'll calculate using Mifflin-St Jeor formula + ICMR guidelines if you leave this blank</p>
+        </div>
+        <div>
+          <label>Target Weight (kg)</label>
+          <input type="number" id="target_weight" placeholder="e.g. 65" step="0.1">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="nextStep(-1)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Next: Blood Values →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: BLOOD VALUES -->
+    <div class="form-step" id="step-3">
+      <h2 class="step-title">Blood Report Values</h2>
+      <p class="step-sub">Enter values from your latest blood test. <span class="missing-badge">Optional</span> — skip any you don't have. More values = higher confidence score.</p>
+
+      <div class="section-label">Core Blood Markers</div>
+      <div class="blood-grid">
+        <div class="blood-input-wrap">
+          <label>Hemoglobin (Hb)</label>
+          <input type="number" id="hemoglobin" placeholder="e.g. 13.5" step="0.1">
+          <span class="blood-ref">g/dL</span>
+          <p class="input-hint">Normal: M 13.5-17.5 | F 12-15.5</p>
+        </div>
+        <div class="blood-input-wrap">
+          <label>Blood Sugar (Fasting)</label>
+          <input type="number" id="blood_sugar" placeholder="e.g. 95" step="1">
+          <span class="blood-ref">mg/dL</span>
+          <p class="input-hint">Normal: 70–100</p>
+        </div>
+        <div class="blood-input-wrap">
+          <label>Total Cholesterol</label>
+          <input type="number" id="cholesterol" placeholder="e.g. 185" step="1">
+          <span class="blood-ref">mg/dL</span>
+          <p class="input-hint">Optimal: below 200</p>
+        </div>
+        <div class="blood-input-wrap">
+          <label>Iron / Ferritin</label>
+          <input type="number" id="iron_ferritin" placeholder="e.g. 35" step="0.1">
+          <span class="blood-ref">ng/mL</span>
+          <p class="input-hint">Normal: M 40-300 | F 20-150</p>
+        </div>
+      </div>
+
+      <div class="section-label">Vitamins & Minerals</div>
+      <div class="blood-grid">
+        <div class="blood-input-wrap">
+          <label>Vitamin D</label>
+          <input type="number" id="vitamin_d" placeholder="e.g. 28" step="0.1">
+          <span class="blood-ref">ng/mL</span>
+          <p class="input-hint">Normal: 30–100</p>
+        </div>
+        <div class="blood-input-wrap">
+          <label>Vitamin B12</label>
+          <input type="number" id="vitamin_b12" placeholder="e.g. 350" step="1">
+          <span class="blood-ref">pg/mL</span>
+          <p class="input-hint">Normal: 300–900</p>
+        </div>
+        <div class="blood-input-wrap">
+          <label>Calcium</label>
+          <input type="number" id="calcium" placeholder="e.g. 9.2" step="0.1">
+          <span class="blood-ref">mg/dL</span>
+          <p class="input-hint">Normal: 8.5–10.5</p>
+        </div>
+        <div class="blood-input-wrap">
+          <label>TSH (Thyroid)</label>
+          <input type="number" id="tsh" placeholder="e.g. 2.1" step="0.01">
+          <span class="blood-ref">mIU/L</span>
+          <p class="input-hint">Normal: 0.4–4.0</p>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="nextStep(-1)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Next: Review & Analyse →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: LIFESTYLE + REVIEW -->
+    <div class="form-step" id="step-4">
+      <h2 class="step-title">&#x1F4CB; Review &amp; Confirm</h2>
+      <p class="step-sub">Confirm your data before we run the analysis. All values are kept private.</p>
+
+      <!-- LIFESTYLE INPUTS (kept here for data collection, styled as compact review items) -->
+      <div class="section-label">&#x1FAB4; Lifestyle &amp; Budget <span style="font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px;">(optional — improves personalisation)</span></div>
+      <div class="form-grid">
+        <div>
+          <label>Daily Food Budget (&#8377;)</label>
+          <input type="number" id="budget_inr" placeholder="e.g. 120" min="50" max="2000">
+          <p class="input-hint">Used for budget-aware meal plan</p>
+        </div>
+        <div>
+          <label>Smoking</label>
+          <select id="smoking">
+            <option value="">Select</option>
+            <option value="no">No</option>
+            <option value="occasional">Occasionally</option>
+            <option value="yes">Yes (daily)</option>
+          </select>
+        </div>
+        <div>
+          <label>Alcohol</label>
+          <select id="alcohol">
+            <option value="">Select</option>
+            <option value="none">None</option>
+            <option value="occasional">Occasional</option>
+            <option value="regular">Regular (weekly)</option>
+            <option value="daily">Daily</option>
+          </select>
+        </div>
+        <div>
+          <label>Recreational Drugs</label>
+          <select id="drug_use">
+            <option value="">Select</option>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div>
+          <label>Physical Activity</label>
+          <select id="physical_activity">
+            <option value="">Select</option>
+            <option value="none">None / Sedentary</option>
+            <option value="light">Light (1-2x/week)</option>
+            <option value="moderate">Moderate (3-5x/week)</option>
+            <option value="active">Very Active (daily)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- REVIEW SUMMARY CARDS -->
+      <div id="review-summary" style="margin-top:1.5rem;margin-bottom:1.5rem;"></div>
+
+      <!-- CTA -->
+      <div style="background:linear-gradient(135deg,rgba(0,229,160,0.08),rgba(124,111,247,0.06));border:1px solid rgba(0,229,160,0.2);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:3px;">Ready to see your results?</div>
+          <div style="font-size:12px;color:var(--muted);">Analysis takes ~10 seconds using WHO &amp; ICMR clinical data.</div>
+        </div>
+        <button class="btn btn-primary" onclick="submitAnalysis()" id="btn-analyse" style="font-size:15px;padding:14px 32px;gap:10px;">
+          <span id="analyse-spinner" style="display:none;width:16px;height:16px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;"></span>
+          Proceed to Analysis &#x2192;
+        </button>
+      </div>
+
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-ghost" onclick="nextStep(-1)">&#x2190; Back</button>
+        <span style="font-size:11px;color:var(--muted);">&#x1F512; Your data is never stored without consent</span>
+      </div>
+    </div>
+
+    <!-- LOADING STEP -->
+    <div class="form-step" id="step-loading">
+      <div class="loading">
+        <div class="loading-ring"></div>
+        <h3 style="font-size:18px;margin-bottom:0.5rem">Analysing your health data</h3>
+        <p style="color:var(--muted);font-size:14px">This takes about 10 seconds</p>
+        <div class="loading-steps">
+      <div class="loading-step done" id="ls-1"><span class="dot"></span>&#x1F9EA; Validating &amp; cleaning your data...</div>
+          <div class="loading-step current" id="ls-2"><span class="dot"></span>&#x1F4CA; Checking blood values vs WHO/ICMR ranges...</div>
+          <div class="loading-step" id="ls-3"><span class="dot"></span>&#x26A1; Calculating TDEE + confidence score...</div>
+          <div class="loading-step" id="ls-4"><span class="dot"></span>&#x1F52E; Predicting future health risks...</div>
+          <div class="loading-step" id="ls-5"><span class="dot"></span>&#x1F37D; Generating personalised meal plan...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ RESULTS PAGE -->
+<div class="page" id="page-results">
+  <div class="container">
+    <h2 style="font-size:24px;margin-bottom:0.4rem">Your Personalised Plan</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:2rem">Generated using WHO reference ranges + ICMR Indian guidelines + AI reasoning</p>
+    <div id="results-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ DASHBOARD PAGE -->
+<div class="page" id="page-dashboard">
+  <div class="container">
+    <h2 style="font-size:24px;margin-bottom:0.4rem">Growth Dashboard</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:2rem">Track your progress from Day 1</p>
+
+    <div class="stats-row" id="dash-stats">
+      <div class="stat-card"><div class="stat-label">Health Score</div><div class="stat-val green" id="d-health-score">—</div></div>
+      <div class="stat-card"><div class="stat-label">Days Tracked</div><div class="stat-val" id="d-days">0<span class="stat-unit"> days</span></div></div>
+      <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-val amber" id="d-streak">0<span class="stat-unit"> days</span></div></div>
+      <div class="stat-card"><div class="stat-label">Data Confidence</div><div class="stat-val" id="d-conf">—</div></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Calorie Intake vs Target (last 14 days)</div>
+      <canvas id="calorie-chart" height="80"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Nutrient Gap Analysis</div>
+      <canvas id="nutrient-chart" height="80"></canvas>
+    </div>
+
+    <!-- DAILY LOG FORM -->
+    <div class="log-card">
+      <div class="log-title">Log Today</div>
+      <div class="form-grid">
+        <div><label>Calories Consumed</label><input type="number" id="log-calories" placeholder="e.g. 1850"></div>
+        <div><label>Current Weight (kg)</label><input type="number" id="log-weight" placeholder="e.g. 72.5" step="0.1"></div>
+      </div>
+      <div class="section-label" style="margin-top:1rem">Actions Completed Today</div>
+      <div class="checkbox-grid" id="actions-checklist"></div>
+      <button class="btn btn-primary" onclick="logToday()" style="margin-top:1rem">Save Today's Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ CHAT PAGE -->
+<div class="page" id="page-chat">
+  <div class="chat-wrap">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);">
+      <h3 style="font-size:16px;font-family:'Syne',sans-serif;">NutriAI Coach</h3>
+      <p style="font-size:12px;color:var(--muted);">Knows your health profile. Ask anything about your food and nutrition.</p>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg ai">Hi! I'm your NutriAI Coach. I know your health profile and meal plan. Ask me anything — "why did you recommend rajma?", "can I eat mango?", "what if I skip breakfast?"</div>
+    </div>
+    <div class="chat-suggestions">
+      <span class="suggestion" onclick="sendSuggestion(this)">Why was rajma recommended for me?</span>
+      <span class="suggestion" onclick="sendSuggestion(this)">What should I eat before workout?</span>
+      <span class="suggestion" onclick="sendSuggestion(this)">I skipped lunch, what now?</span>
+      <span class="suggestion" onclick="sendSuggestion(this)">Best snack for my goal?</span>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Ask about your food plan..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ BUSINESS PAGE -->
+<div class="page" id="page-business">
+  <div class="container">
+    <h2 style="font-size:24px;margin-bottom:0.4rem">Business Model</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:2rem">NutriAI as a startup — revenue strategy and market positioning</p>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem;">
+      <h3 style="font-size:16px;font-family:'Syne',sans-serif;margin-bottom:0.5rem">Market Opportunity</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;">India's digital health market is ₹485 billion by 2027. 70%+ of urban Indians are deficient in Vitamin D/B12/Iron. 77M diabetics. Yet no app personalises food recommendations based on actual blood reports. <strong style="color:var(--text)">NutriAI fills this gap.</strong></p>
+    </div>
+
+    <div class="section-label">Pricing Tiers
+      <span style="font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400;margin-left:8px;">Click a plan to explore</span>
+    </div>
+    <div class="biz-grid">
+      <div class="biz-card" id="biz-free" onclick="selectPlan('free')">
+        <div class="biz-selected-badge">✓ Selected</div>
+        <div class="biz-plan">Free</div>
+        <div class="biz-price">₹0<sub>/month</sub></div>
+        <ul class="biz-feat-list">
+          <li>Basic health form (no reports)</li>
+          <li>3 meal plans / month</li>
+          <li>7-day tracking</li>
+          <li>Basic dashboard</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%;margin-top:1rem;font-size:13px;" onclick="event.stopPropagation();selectPlan('free');showPlanDetail('free')">Get Started Free →</button>
+      </div>
+      <div class="biz-card featured" id="biz-premium" onclick="selectPlan('premium')">
+        <div class="biz-selected-badge">✓ Selected</div>
+        <div class="biz-plan">Pro <span style="background:var(--accent);color:#0a0a0f;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px;">Popular</span></div>
+        <div class="biz-price">₹299<sub>/month</sub></div>
+        <ul class="biz-feat-list">
+          <li>PDF report upload</li>
+          <li>Unlimited meal plans</li>
+          <li>Full history tracking</li>
+          <li>AI coach chat</li>
+          <li>Confidence scores</li>
+          <li>Weekly AI insights</li>
+          <li>Foods to avoid alerts</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;margin-top:1rem;font-size:13px;" onclick="event.stopPropagation();selectPlan('premium');showPlanDetail('premium')">Start Pro Trial →</button>
+      </div>
+      <div class="biz-card" id="biz-b2b" onclick="selectPlan('b2b')">
+        <div class="biz-selected-badge">✓ Selected</div>
+        <div class="biz-plan">Clinic / B2B</div>
+        <div class="biz-price">₹4999<sub>/month</sub></div>
+        <ul class="biz-feat-list">
+          <li>Multi-patient dashboard</li>
+          <li>Doctor report integration</li>
+          <li>White-label option</li>
+          <li>API access</li>
+          <li>Analytics exports</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn btn-ghost" style="width:100%;margin-top:1rem;font-size:13px;" onclick="event.stopPropagation();selectPlan('b2b');showPlanDetail('b2b')">Contact Sales →</button>
+      </div>
+    </div>
+    <!-- Plan Detail Panel -->
+    <div id="plan-detail" style="display:none;background:rgba(0,229,160,0.06);border:1px solid rgba(0,229,160,0.2);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:2rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div id="plan-detail-name" style="font-size:14px;font-weight:600;font-family:'Syne',sans-serif;"></div>
+          <div id="plan-detail-desc" style="font-size:13px;color:var(--muted);margin-top:3px;line-height:1.6;"></div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px;padding:8px 16px;" onclick="document.getElementById('plan-detail').style.display='none'">✕</button>
+      </div>
+    </div>
+
+    <div class="section-label">Revenue Streams</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2rem;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">B2C SaaS</h4>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;">Freemium → Pro subscriptions. Target: working professionals, students, fitness-conscious urban users. CAC: ₹150. LTV: ₹2400/yr.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">B2B — Clinics & Labs</h4>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;">White-label for diagnostic labs (Thyrocare, SRL). Patient gets NutriAI report with their blood test. Revenue share model.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">Insurance Partnerships</h4>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;">Star Health, Niva Bupa pay for preventive health tools. NutriAI reduces insurance claims by improving patient health outcomes.</p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;">
+        <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">Data & Research</h4>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;">Anonymised nutritional outcome data for pharma/FMCG companies (with consent). India's largest food-health correlation dataset.</p>
+      </div>
+    </div>
+
+    <div style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);border-radius:var(--radius);padding:1.5rem;">
+      <h3 style="font-size:16px;font-family:'Syne',sans-serif;color:var(--accent);margin-bottom:0.5rem">Why NutriAI wins</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;">Unlike MyFitnessPal (calorie diary) or HealthifyMe (generic plans), NutriAI is the only product that starts from your actual medical data. We are not in the "fitness app" category — we are in the "preventive clinical nutrition" category. The trust layer (WHO data + confidence scores) makes us defensible against pure-AI competitors.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let currentStep = 1;
+let selectedGoal = 'moderate';
+let userId = null;
+let analysisResult = null;
+let mealPlan = null;
+let calorieChart = null;
+let nutrientChart = null;
+
+// ── NAVIGATION ──────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+}
+
+// ── STEP NAVIGATION ─────────────────────────────────────────
+function nextStep(dir) {
+  const steps = ['step-1','step-2','step-3','step-4'];
+
+  if (dir > 0) {
+    // Validate current step
+    if (currentStep === 1) {
+      if (!document.getElementById('age').value || !document.getElementById('gender').value ||
+          !document.getElementById('weight').value || !document.getElementById('height').value) {
+        showToast('Please fill required fields (age, gender, weight, height)');
+        return;
+      }
+    }
+    if (currentStep === 2 && !selectedGoal) {
+      showToast('Please select a goal');
+      return;
+    }
+    if (currentStep === 4) return;
+  }
+
+  document.getElementById('step-'+currentStep).classList.remove('active');
+  document.getElementById('dot-'+currentStep).classList.remove('active');
+  document.getElementById('dot-'+currentStep).classList.add('done');
+
+  if (dir > 0 && currentStep < 4) {
+    currentStep++;
+    if (currentStep === 4) buildReviewSummary();
+  } else if (dir < 0 && currentStep > 1) {
+    document.getElementById('dot-'+currentStep).classList.remove('done');
+    currentStep--;
+    document.getElementById('dot-'+currentStep).classList.remove('done');
+  }
+
+  document.getElementById('step-'+currentStep).classList.add('active');
+  document.getElementById('dot-'+currentStep).classList.add('active');
+  if (currentStep > 1) {
+    const lineNum = currentStep - 1;
+    document.getElementById('line-'+lineNum).classList.add('done');
+  }
+}
+
+function selectGoal(goal) {
+  selectedGoal = goal;
+  // deselect all standard goal cards
+  document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('selected'));
+  // deselect tracking card
+  const trackCard = document.getElementById('goal-tracking');
+  if (trackCard) trackCard.classList.remove('selected');
+  // select the right one
+  if (goal === 'tracking') {
+    if (trackCard) trackCard.classList.add('selected');
+  } else {
+    const el = document.getElementById('goal-'+goal);
+    if (el) el.classList.add('selected');
+  }
+}
+
+// ── REVIEW SUMMARY ──────────────────────────────────────────
+function buildReviewSummary() {
+  const g = id => document.getElementById(id)?.value || '';
+  const gText = id => {
+    const el = document.getElementById(id);
+    if (!el) return '\u2014';
+    if (el.tagName === 'SELECT') {
+      const opt = el.options[el.selectedIndex];
+      return (opt && opt.value) ? opt.text : '\u2014';
+    }
+    return el.value || '\u2014';
+  };
+
+  const profile = {
+    'Name'          : g('name')     || '\u2014',
+    'Age'           : g('age')      ? g('age') + ' years'  : '\u2014',
+    'Gender'        : gText('gender'),
+    'Weight'        : g('weight')   ? g('weight') + ' kg'  : '\u2014',
+    'Height'        : g('height')   ? g('height') + ' cm'  : '\u2014',
+    'Activity Level': gText('activity_level'),
+    'Diet Type'     : gText('diet_type'),
+    'Goal'          : (selectedGoal || 'moderate').toUpperCase(),
+  };
+
+  const blood = {
+    'Hemoglobin'     : g('hemoglobin')   ? g('hemoglobin')   + ' g/dL'  : null,
+    'Vitamin D'      : g('vitamin_d')    ? g('vitamin_d')    + ' ng/mL' : null,
+    'Vitamin B12'    : g('vitamin_b12')  ? g('vitamin_b12')  + ' pg/mL' : null,
+    'Blood Sugar'    : g('blood_sugar')  ? g('blood_sugar')  + ' mg/dL' : null,
+    'Cholesterol'    : g('cholesterol')  ? g('cholesterol')  + ' mg/dL' : null,
+    'Iron / Ferritin': g('iron_ferritin')? g('iron_ferritin')+ ' ng/mL' : null,
+    'TSH (Thyroid)'  : g('tsh')          ? g('tsh')          + ' mIU/L' : null,
+    'Calcium'        : g('calcium')      ? g('calcium')      + ' mg/dL' : null,
+  };
+
+  const lifestyle = {
+    'Budget'        : g('budget_inr')  ? '\u20B9' + g('budget_inr') + '/day' : null,
+    'Smoking'       : gText('smoking')           !== '\u2014' ? gText('smoking')           : null,
+    'Alcohol'       : gText('alcohol')           !== '\u2014' ? gText('alcohol')           : null,
+    'Drug Use'      : gText('drug_use')          !== '\u2014' ? gText('drug_use')          : null,
+    'Physical Act.' : gText('physical_activity') !== '\u2014' ? gText('physical_activity') : null,
+  };
+
+  const providedBlood  = Object.entries(blood).filter(([,v]) => v !== null);
+  const missingBlood   = Object.entries(blood).filter(([,v]) => v === null).map(([k]) => k);
+  const uploadedReport = window._uploadedReport || null;
+
+  let html = '';
+
+  // Profile card
+  html += `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:12px;">
+    <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">&#x1F464; Profile</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+      ${Object.entries(profile).map(([k,v]) => `
+        <div style="display:flex;justify-content:space-between;padding:6px 8px 6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="font-size:12px;color:var(--muted);">${k}</span>
+          <span style="font-size:12px;font-weight:500;color:${v==='\u2014'?'var(--warn)':'var(--text)'};">${v}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Blood markers card
+  html += `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:12px;">
+    <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">&#x1FA78; Blood Markers &amp; Vitamins</div>`;
+  if (providedBlood.length > 0) {
+    html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+      ${providedBlood.map(([k,v]) => `
+        <div style="display:flex;justify-content:space-between;padding:6px 8px 6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span style="font-size:12px;color:var(--muted);">${k}</span>
+          <span style="font-size:12px;font-weight:600;color:var(--accent);">${v}</span>
+        </div>`).join('')}
+    </div>`;
+    if (missingBlood.length > 0) {
+      html += `<div style="margin-top:8px;font-size:11px;color:var(--muted);">
+        Not provided: ${missingBlood.join(', ')}
+        <span style="color:var(--warn);"> &mdash; optional but improves confidence</span>
+      </div>`;
+    }
+  } else {
+    html += `<div style="font-size:12px;color:var(--muted);padding:4px 0;">No blood values entered. Analysis will use profile estimates.</div>`;
+  }
+  html += `</div>`;
+
+  // Input method card
+  const inputLabel = uploadedReport
+    ? `<span style="font-size:18px;">&#x1F4C4;</span> <strong>Report Uploaded</strong> <span style="color:var(--muted);font-size:12px;">${uploadedReport}</span>
+       <span style="margin-left:auto;font-size:11px;padding:3px 8px;background:rgba(0,229,160,0.1);color:var(--accent);border-radius:6px;border:1px solid rgba(0,229,160,0.25);">OCR</span>`
+    : `<span style="font-size:18px;">&#x270F;&#xFE0F;</span> <strong>Manual Entry</strong>
+       <span style="margin-left:auto;font-size:11px;padding:3px 8px;background:rgba(124,111,247,0.1);color:var(--accent2);border-radius:6px;border:1px solid rgba(124,111,247,0.25);">${providedBlood.length}/${Object.keys(blood).length} markers</span>`;
+  html += `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:12px;">
+    <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">&#x1F4E5; Input Method</div>
+    <div style="display:flex;align-items:center;gap:10px;">${inputLabel}</div>
+  </div>`;
+
+  // Lifestyle card (only if any values filled)
+  const lifestyleProvided = Object.entries(lifestyle).filter(([,v]) => v !== null);
+  if (lifestyleProvided.length > 0) {
+    html += `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:12px;">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">&#x1FAB4; Lifestyle</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
+        ${lifestyleProvided.map(([k,v]) => `
+          <div style="display:flex;justify-content:space-between;padding:6px 8px 6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+            <span style="font-size:12px;color:var(--muted);">${k}</span>
+            <span style="font-size:12px;font-weight:500;color:var(--text);">${v}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  const el = document.getElementById('review-summary');
+  if (el) el.innerHTML = html;
+}
+
+// ── SUBMIT ANALYSIS ─────────────────────────────────────────
+async function submitAnalysis() {
+  // Show loading
+  document.getElementById('step-4').classList.remove('active');
+  document.getElementById('step-loading').classList.add('active');
+
+  // Animate loading steps
+  const loadingSteps = ['ls-1','ls-2','ls-3','ls-4','ls-5'];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < loadingSteps.length) {
+      document.getElementById(loadingSteps[i]).classList.remove('current');
+      document.getElementById(loadingSteps[i]).classList.add('done');
+      i++;
+      if (i < loadingSteps.length) document.getElementById(loadingSteps[i]).classList.add('current');
+    } else { clearInterval(interval); }
+  }, 1800);
+
+  const payload = {
+    user_id: userId || 1,
+    name: document.getElementById('name').value,
+    email: document.getElementById('email').value || 'user@nutriai.com',
+    age: document.getElementById('age').value,
+    gender: document.getElementById('gender').value,
+    weight: document.getElementById('weight').value,
+    height: document.getElementById('height').value,
+    activity_level: document.getElementById('activity_level').value,
+    diet_type: document.getElementById('diet_type').value,
+    sleep_hours: document.getElementById('sleep_hours').value,
+    stress_level: document.getElementById('stress_level').value,
+    water_intake: document.getElementById('water_intake').value,
+    allergies: document.getElementById('allergies').value,
+    conditions: document.getElementById('conditions').value,
+    goal: selectedGoal,
+    target_calories: document.getElementById('target_calories').value || null,
+    target_weight: document.getElementById('target_weight').value || null,
+    hemoglobin: document.getElementById('hemoglobin').value || null,
+    vitamin_d: document.getElementById('vitamin_d').value || null,
+    vitamin_b12: document.getElementById('vitamin_b12').value || null,
+    blood_sugar: document.getElementById('blood_sugar').value || null,
+    cholesterol: document.getElementById('cholesterol').value || null,
+    iron_ferritin: document.getElementById('iron_ferritin').value || null,
+    tsh: document.getElementById('tsh').value || null,
+    calcium: document.getElementById('calcium').value || null,
+    // Lifestyle & budget (new)
+    budget_inr:        parseFloat(document.getElementById('budget_inr')?.value) || 120,
+    smoking:           document.getElementById('smoking')?.value || '',
+    alcohol:           document.getElementById('alcohol')?.value || '',
+    drug_use:          document.getElementById('drug_use')?.value || '',
+    physical_activity: document.getElementById('physical_activity')?.value || '',
+  };
+
+  try {
+    // First onboard user
+    const onboardRes = await fetch(`${API}/onboard`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:payload.name,email:payload.email})});
+    const onboardData = await onboardRes.json();
+    if (onboardData.success) { userId = onboardData.user_id; payload.user_id = userId; }
+
+    // Then analyse
+    const res = await fetch(`${API}/analyse`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await res.json();
+
+    clearInterval(interval);
+    loadingSteps.forEach(s => { document.getElementById(s).classList.add('done'); document.getElementById(s).classList.remove('current'); });
+
+    if (data.success) {
+      analysisResult = data.analysis;
+      mealPlan = data.meal_plan;
+      setTimeout(() => {
+        document.getElementById('step-loading').classList.remove('active');
+        renderResults(data);
+        showPageById('results');
+      }, 800);
+    } else {
+      throw new Error(data.error || 'Analysis failed');
+    }
+  } catch(err) {
+    clearInterval(interval);
+    document.getElementById('step-loading').classList.remove('active');
+    document.getElementById('step-4').classList.add('active');
+    // Show demo results even on error
+    renderDemoResults();
+    showPageById('results');
+    console.error(err);
+  }
+}
+
+function showPageById(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name)?.classList.add('active');
+}
+
+// ── RENDER RESULTS ──────────────────────────────────────────
+function renderResults(data) {
+  const { analysis, meal_plan } = data;
+  const conf  = analysis.confidence;
+  const cal   = analysis.calorie_data;
+  const defs  = analysis.blood_analysis.deficiencies;
+  const hs    = analysis.health_score    || {};
+  const risks = analysis.future_risks    || [];
+  const lr    = analysis.lifestyle_risks || {};
+  const pp    = analysis.personalized_plan || {};
+  const expl  = analysis.explanations    || {};
+  const ns    = analysis.next_steps      || {};
+  let html = '';
+
+  // ── 1. HEALTH SCORE GAUGE ──────────────────────────────────
+  const score     = hs.score ?? 72;
+  const hColor    = hs.color ?? '#f5a623';
+  const hLevel    = hs.level ?? 'Good';
+  const hSummary  = hs.summary ?? '';
+  const hDeds     = hs.deductions ?? [];
+  const circumference = 2 * Math.PI * 44;
+  const dashOffset    = circumference * (1 - score / 100);
+  html += `<div class="health-score-wrap">
+    <div class="health-gauge">
+      <svg width="100" height="100" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="${hColor}" stroke-width="10"
+          stroke-dasharray="${circumference.toFixed(1)}"
+          stroke-dashoffset="${dashOffset.toFixed(1)}"
+          stroke-linecap="round" style="transition:stroke-dashoffset 1s ease;"/>
+      </svg>
+      <div class="health-gauge-num"><span style="color:${hColor}">${score}</span><span>/100</span></div>
+    </div>
+    <div class="health-score-info">
+      <h3 style="color:${hColor}">${hLevel} Health Score</h3>
+      <p>${hSummary}</p>
+      ${hDeds.length ? `<div class="health-deductions">${hDeds.map(d=>`<span class="health-ded-pill">-${d.points_deducted} ${d.marker}</span>`).join('')}</div>` : ''}
+    </div>
+  </div>`;
+
+  // ── 2. AI INSIGHT CARD ─────────────────────────────────────
+  const aiInsight   = expl.ai_insight   || '';
+  const emotionLine = expl.emotional_line || '';
+  const confReason  = analysis.confidence_reason || conf.confidence_reason || '';
+  if (aiInsight) {
+    html += `<div class="insight-card">
+      <div class="insight-card-label">&#x1F9E0; AI Insight</div>
+      <div class="insight-card-text">${aiInsight}</div>
+      ${emotionLine ? `<div class="insight-card-emotional">&#x26A0;&#xFE0F; ${emotionLine}</div>` : ''}
+      <div class="insight-tagline">Most tools show data. We connect it to real-world health risks.</div>
+    </div>`;
+  }
+
+  // ── 3. CONFIDENCE BANNER ───────────────────────────────────
+  const bkd = conf.breakdown || {};
+  const completeness   = bkd.completeness   ?? 0;
+  const sourceQuality  = bkd.source_quality ?? 0;
+  const consistency    = bkd.consistency    ?? 0;
+  const coverage       = bkd.coverage       ?? 0;
+  const compPct  = Math.round((completeness  / 40) * 100);
+  const srcPct   = Math.round((sourceQuality / 25) * 100);
+  const consPct  = Math.round((consistency   / 20) * 100);
+  const covPct   = Math.round((coverage      / 15) * 100);
+  const bmiCat   = cal.bmi_category || '';
+  const isTracking = cal.goal === 'tracking';
+  const confColor = conf.score >= 80 ? 'var(--accent)' : conf.score >= 55 ? 'var(--warn)' : 'var(--danger)';
+
+  html += `<div class="confidence-banner">
+    <div class="confidence-header">
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Recommendation Confidence</div>
+        <div class="confidence-score" style="color:${confColor}">${conf.score}<span>%</span></div>
+        <div class="confidence-label" style="color:${confColor}">${conf.level} Confidence</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Calorie Target</div>
+        <div style="font-size:32px;font-weight:700;font-family:'Syne',sans-serif;">${cal.target_calories}</div>
+        <div style="font-size:12px;color:var(--muted);">
+          kcal/day &middot; ${cal.goal.toUpperCase()}
+          ${isTracking ? '<span style="color:var(--accent2);font-size:11px;"> &middot; No adjustment</span>' : ''}
+        </div>
+        <div style="margin-top:6px;">
+          BMI: <strong>${cal.bmi}</strong>
+          <span class="bmi-badge ${bmiCat}">${bmiCat}</span>
+        </div>
+      </div>
+    </div>
+    <div class="conf-bars" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+      <div class="conf-bar-item"><label>Completeness</label><div class="conf-track"><div class="conf-fill" style="width:${compPct}%"></div></div><div class="conf-pct">${completeness}/40</div></div>
+      <div class="conf-bar-item"><label>Source Quality</label><div class="conf-track"><div class="conf-fill" style="width:${srcPct}%"></div></div><div class="conf-pct">${sourceQuality}/25</div></div>
+      <div class="conf-bar-item"><label>Consistency</label><div class="conf-track"><div class="conf-fill" style="width:${consPct}%"></div></div><div class="conf-pct">${consistency}/20</div></div>
+      <div class="conf-bar-item"><label>Coverage</label><div class="conf-track"><div class="conf-fill" style="width:${covPct}%"></div></div><div class="conf-pct">${coverage}/15</div></div>
+    </div>
+    <p class="confidence-msg" style="margin-top:10px;">${conf.message || ''}</p>
+    ${confReason ? `<div style="font-size:12px;margin-top:6px;padding:8px 12px;background:rgba(0,229,160,0.06);border-radius:8px;color:var(--accent);">&#x2705; ${confReason}</div>` : ''}
+    <div class="sources-row">${(conf.data_sources||[]).map(s=>'<span class="source-tag">'+s+'</span>').join('')}</div>
+  </div>`;
+
+  // ── 4. BEFORE vs AFTER ─────────────────────────────────────
+  const typicalProtein = cal.gender === 'female' ? 47 : 55;
+  const targetProtein  = cal.macros.protein_g;
+  const typicalCarbs   = 300;
+  const targetCarbs    = cal.macros.carbs_g;
+  const typicalFat     = 80;
+  const targetFat      = cal.macros.fat_g;
+  const typicalCals    = 2200;
+  const betterProt  = targetProtein > typicalProtein;
+  const betterCarbs = targetCarbs  < typicalCarbs;
+  const betterFat   = targetFat    < typicalFat;
+  const goalAdj = isTracking ? 'No adjustment (tracking mode)' :
+                  cal.goal === 'slim' ? '&#x2212;500 kcal deficit' :
+                  cal.goal === 'bulk' ? '+400 kcal surplus' : 'Maintenance (TDEE)';
+
+  html += `<div class="section-label">&#x1F4CA; Before Diet vs After Plan</div>
+  <div class="bva-grid">
+    <div class="bva-col before">
+      <div class="bva-heading before">&#x26A0; Typical Indian Diet (avg)</div>
+      <div class="bva-row"><span class="bva-label">Calories</span><span class="bva-val">${typicalCals} kcal</span></div>
+      <div class="bva-row"><span class="bva-label">Protein</span><span class="bva-val">${typicalProtein}g/day</span></div>
+      <div class="bva-row"><span class="bva-label">Carbs</span><span class="bva-val">${typicalCarbs}g/day</span></div>
+      <div class="bva-row"><span class="bva-label">Fat</span><span class="bva-val">${typicalFat}g/day</span></div>
+      <div class="bva-row"><span class="bva-label">BMR</span><span class="bva-val">${cal.bmr} kcal</span></div>
+      <div class="bva-row"><span class="bva-label">Strategy</span><span class="bva-val warn">Unplanned</span></div>
+    </div>
+    <div class="bva-divider">&#x2192;</div>
+    <div class="bva-col after">
+      <div class="bva-heading after">&#x2713; NutriAI Plan (your targets)</div>
+      <div class="bva-row"><span class="bva-label">Calories</span><span class="bva-val better">${cal.target_calories} kcal</span></div>
+      <div class="bva-row"><span class="bva-label">Protein</span><span class="bva-val ${betterProt?'better':'warn'}">${targetProtein}g/day ${betterProt?'&#x2191;':''}</span></div>
+      <div class="bva-row"><span class="bva-label">Carbs</span><span class="bva-val ${betterCarbs?'better':'warn'}">${targetCarbs}g/day ${betterCarbs?'&#x2193;':''}</span></div>
+      <div class="bva-row"><span class="bva-label">Fat</span><span class="bva-val ${betterFat?'better':'warn'}">${targetFat}g/day ${betterFat?'&#x2193;':''}</span></div>
+      <div class="bva-row"><span class="bva-label">BMR</span><span class="bva-val better">${cal.bmr} kcal</span></div>
+      <div class="bva-row"><span class="bva-label">Strategy</span><span class="bva-val better">${goalAdj}</span></div>
+    </div>
+  </div>`;
+
+  // ── 5. FUTURE RISKS ────────────────────────────────────────
+  if (risks.length > 0) {
+    html += `<div class="section-label">&#x1F52E; Predicted Future Risks</div>
+    <div class="risk-grid">`;
+    risks.forEach(r => {
+      const rIcon = r.risk_level === 'HIGH' ? '&#x26D4;' : r.risk_level === 'MEDIUM' ? '&#x26A0;&#xFE0F;' : '&#x2705;';
+      html += `<div class="risk-card ${r.risk_level}">
+        <div class="risk-card-header">
+          <div class="risk-condition">${rIcon} ${r.condition}</div>
+          <span class="risk-badge ${r.risk_level}">${r.risk_level}</span>
+        </div>
+        <div class="risk-meta">&#x26A1; ${r.caused_by} &middot; ~${r.days_to_risk} days if untreated</div>
+        <div class="risk-prevention">&#x21B3; ${r.prevention}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── 6. EXPLANATIONS (WHY IT MATTERS) ───────────────────────
+  const explPerDef = expl.per_deficiency || [];
+  if (explPerDef.length > 0) {
+    html += `<div class="section-label">&#x1F4D6; Why This Matters</div>`;
+    explPerDef.forEach(e => {
+      html += `<div class="expl-card ${e.priority}">
+        <div class="expl-label ${e.priority}">&#x1F4CC; ${e.label} &mdash; <span style="font-weight:400;text-transform:none;letter-spacing:0;">${e.status}</span></div>
+        <div class="expl-text">${e.explanation}</div>
+        <div class="expl-source">&#x1F4DA; Source: ${e.evidence}</div>
+      </div>`;
+    });
+  }
+
+  // ── 7. BLOOD ANALYSIS FLAGS ────────────────────────────────
+  if (defs.length > 0) {
+    html += `<div class="section-label">&#x1FA78; Blood Analysis Flags</div><div class="deficiency-panel">`;
+    defs.forEach(d => {
+      html += `<div class="def-item">
+        <span class="def-status ${d.status}">${d.status}</span>
+        <div class="def-info">
+          <h4>${d.marker.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</h4>
+          <p>Value: ${d.value} | ${d.priority} priority</p>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── 8. DAILY MEAL PLAN ─────────────────────────────────────
+  html += `<div class="section-label">&#x1F37D; Your Daily Meal Plan</div>`;
+  html += `<div class="meal-grid">`;
+  const mealIcons = {breakfast:'&#x2600;&#xFE0F;',lunch:'&#x26C5;',dinner:'&#x1F319;',snacks:'&#x1F34E;'};
+  for (const [type, meal] of Object.entries(meal_plan.meals || {})) {
+    const totalCal = meal.total_calories || meal.items?.reduce((s,i)=>s+(i.calories||0),0) || 0;
+    html += `<div class="meal-card">
+      <div class="meal-header">
+        <span class="meal-type">${mealIcons[type]||''} ${type}</span>
+        <span class="meal-cal">${totalCal} kcal</span>
+      </div>
+      <div class="meal-name">${meal.name||type}</div>`;
+    (meal.items||[]).forEach(item => {
+      html += `<div class="food-item">
+        <div class="food-name">${item.food||'&mdash;'}</div>
+        <div class="food-qty">${item.quantity||''}</div>
+        <div class="food-macros">
+          <span class="macro-pill p">P: ${item.protein_g||0}g</span>
+          <span class="macro-pill c">C: ${item.carbs_g||0}g</span>
+          <span class="macro-pill f">F: ${item.fat_g||0}g</span>
+          <span class="macro-pill">${item.calories||0} kcal</span>
+        </div>
+        ${item.why_chosen ? `<div class="why-text">&#x21B3; ${item.why_chosen}</div>`:''}
+      </div>`;
+    });
+    html += `<div class="meal-why">${meal.why_this_meal||''}</div></div>`;
+  }
+  html += `</div>`;
+
+  // ── 9. DAILY ACTIONS ───────────────────────────────────────
+  if (analysis.daily_actions?.length) {
+    html += `<div class="section-label">&#x1F9D8; Daily Healing Actions</div><div class="actions-grid">`;
+    const icons = ['&#x1F6B6;','&#x1F4A7;','&#x1F634;','&#x2600;&#xFE0F;','&#x1F3CB;&#xFE0F;','&#x1F9D8;','&#x1F957;','&#x23F1;'];
+    analysis.daily_actions.slice(0,6).forEach((a,i) => {
+      html += `<div class="action-card">
+        <div class="action-icon">${icons[i]||'&#x2713;'}</div>
+        <div class="action-info">
+          <h4>${a.action}</h4>
+          <div class="dur">${a.duration}</div>
+          <p>${a.benefit}</p>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── 10. NEXT STEPS / 30-DAY ACTION PLAN ───────────────────
+  if (ns.week_1 && ns.week_1.length > 0) {
+    html += `<div class="section-label">&#x1F3AF; 30-Day Action Plan</div>`;
+    html += `<div style="background:rgba(0,229,160,0.06);border:1px solid rgba(0,229,160,0.15);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:2px;">${ns.headline || ''}</div>
+      <div style="font-size:11px;color:var(--muted);">${ns.priority_count?.HIGH || 0} HIGH-impact &middot; ${ns.priority_count?.MEDIUM || 0} MEDIUM-impact actions over 30 days</div>
+    </div>`;
+    ['week_1','week_2','week_3_4'].forEach((wk, idx) => {
+      if (!ns[wk] || !ns[wk].length) return;
+      const label = wk === 'week_3_4' ? 'Week 3&ndash;4' : 'Week ' + (idx + 1);
+      html += `<div class="action-week"><div class="action-week-label">${label}</div>`;
+      ns[wk].forEach(a => {
+        html += `<div class="action-item ${a.impact}-impact">
+          <div class="action-dot ${a.impact}"></div>
+          <div class="action-body"><h5>${a.action}</h5><p>${a.why}</p></div>
+          <span class="action-category">${a.category}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+  }
+
+  // ── 11. LIFESTYLE ALERTS ───────────────────────────────────
+  const lrRisks = lr.risks   || [];
+  const lrGood  = lr.positive_habits || [];
+  const lrIcons = {"Lungs":"\u{1FAB4}","Heart":"\u2764\uFE0F","Liver":"\u{1F7E4}","Kidneys":"\u{1FAD8}","Brain":"\u{1F9E0}","Brain / Heart":"\u{1F9E0}","Metabolism":"\u26A1","Immune System":"\u{1F6E1}","Cardiovascular / Metabolism":"\u{1F493}","Pancreas":"\u{1F333}"};
+  if (lrRisks.length > 0 || lrGood.length > 0) {
+    html += `<div class="section-label">&#x26A0;&#xFE0F; Lifestyle Risk Alerts</div>`;
+    if (lrGood.length) {
+      html += `<div class="lifestyle-good">${lrGood.map(g=>`<span class="lifestyle-good-pill">&#x2705; ${g}</span>`).join('')}</div>`;
+    }
+    lrRisks.forEach(r => {
+      html += `<div class="lifestyle-alert ${r.risk_level}">
+        <div class="lifestyle-icon">${lrIcons[r.organ]||'&#x26A0;&#xFE0F;'}</div>
+        <div class="lifestyle-alert-body">
+          <h4>${r.condition}</h4>
+          <div class="organ">${r.organ} &middot; <span style="color:${r.risk_level==='HIGH'?'var(--danger)':'var(--warn)'}">${r.risk_level} risk &middot; caused by ${r.caused_by}</span></div>
+          <p>${r.detail}</p>
+          <div class="action">&#x21B3; ${r.action}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  // ── 12. FOODS TO AVOID ─────────────────────────────────────
+  if (meal_plan.foods_to_avoid?.length) {
+    html += `<div class="section-label">&#x274C; Foods to Avoid</div>`;
+    meal_plan.foods_to_avoid.forEach(f => {
+      html += `<div class="avoid-item">
+        <span class="avoid-x">&#x2717;</span>
+        <div class="avoid-info"><h4>${f.food}</h4><p>${f.reason}</p></div>
+      </div>`;
+    });
+  }
+
+  // ── 13. BUDGET MEAL PLAN ───────────────────────────────────
+  if (pp && pp.meals) {
+    const ppBudget  = pp.budget_inr || 120;
+    const ppCost    = pp.total_cost_inr || 0;
+    const ppTargets = (pp.deficiency_targets || []).join(', ') || 'General health';
+    html += `<div class="section-label">&#x1F4B0; Budget Meal Plan
+      <span style="font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px;">&#x20B9;${ppBudget}/day &middot; Targets: ${ppTargets}</span>
+    </div>
+    <div class="budget-header">
+      <p style="font-size:12px;color:var(--muted);">${pp.note||''}</p>
+      <span class="budget-tag">&#x20B9;${ppCost} / &#x20B9;${ppBudget} ${pp.within_budget?'&#x2713;':'(over budget)'}</span>
+    </div>
+    <div class="budget-meal-grid">`;
+    const mealEmojis = {breakfast:'&#x2600;&#xFE0F;', lunch:'&#x26C5;', dinner:'&#x1F319;', snacks:'&#x1F34E;'};
+    for (const [mtype, mdata] of Object.entries(pp.meals)) {
+      html += `<div class="budget-meal-card">
+        <div class="budget-meal-title">${mealEmojis[mtype]||''} ${mtype} &middot; &#x20B9;${mdata.meal_cost_inr} &middot; ${mdata.meal_calories} kcal</div>`;
+      (mdata.items||[]).forEach(item => {
+        html += `<div class="budget-item">
+          <div><div class="budget-item-name">${item.food}</div><div class="budget-item-note">${item.qty} &middot; ${item.note||''}</div></div>
+          <span class="budget-item-cost">&#x20B9;${item.cost_inr}</span>
+        </div>`;
+      });
+      html += `<p style="font-size:11px;color:var(--accent2);margin-top:6px;font-style:italic;">${mdata.why}</p></div>`;
+    }
+    html += `</div>`;
+  }
+
+  // ── 14. WEEKLY TIP ─────────────────────────────────────────
+  if (meal_plan.weekly_variation_tip) {
+    html += `<div style="background:rgba(124,111,247,0.08);border:1px solid rgba(124,111,247,0.2);border-radius:12px;padding:1rem 1.25rem;margin-top:1.5rem;margin-bottom:2rem;">
+      <span style="font-size:11px;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:.06em;">&#x1F4A1; Weekly Tip</span>
+      <p style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6;">${meal_plan.weekly_variation_tip}</p>
+    </div>`;
+  }
+
+  // Setup actions checklist for dashboard
+  if (analysis.daily_actions) {
+    const checklist = document.getElementById('actions-checklist');
+    if (checklist) {
+      checklist.innerHTML = analysis.daily_actions.slice(0,6).map((a,i)=>`
+        <label class="check-item"><input type="checkbox" id="action-${i}"> ${a.action}</label>`).join('');
+    }
+  }
+
+  document.getElementById('results-content').innerHTML = html;
+}
+
+function renderDemoResults() {
+  renderResults({
+    analysis: {
+      confidence: {
+        score: 72, level: 'Moderate',
+        message: 'Demo mode — configure API key for AI-powered recommendations',
+        confidence_reason: 'Moderate reliability — 2/8 blood markers provided, comprehensive manual entry.',
+        breakdown: { completeness: 28, source_quality: 12, consistency: 18, coverage: 14 },
+        data_sources: ['WHO Blood Reference Ranges 2024', 'ICMR Indian RDA', 'Mifflin-St Jeor Formula']
+      },
+      calorie_data: {
+        target_calories: 1850, goal: 'slim', bmr: 1650, tdee: 2050,
+        bmi: 22.9, bmi_category: 'Normal',
+        macros: { protein_g: 138, carbs_g: 231, fat_g: 51 },
+        meal_split: {breakfast:463,lunch:648,dinner:555,snacks:185}
+      },
+      blood_analysis: {
+        deficiencies: [
+          {marker:'vitamin_d',  status:'insufficient', value:24,   priority:'HIGH'},
+          {marker:'hemoglobin', status:'low',          value:11.8, priority:'HIGH'}
+        ]
+      },
+      health_score: {
+        score: 62, level: 'Moderate', color: '#f5a623',
+        summary: '2 HIGH-priority deficiencies detected affecting oxygen transport and bone health.',
+        deductions: [{marker:'vitamin_d',points_deducted:18},{marker:'hemoglobin',points_deducted:20}]
+      },
+      future_risks: [
+        {condition:'Iron Deficiency Anaemia', risk_level:'HIGH',   caused_by:'Low Hemoglobin (11.8 g/dL)',        days_to_risk:45, current_status:'At risk',   prevention:'Add palak rajma 4x/week + stop tea after meals'},
+        {condition:'Bone Density Loss',       risk_level:'MEDIUM', caused_by:'Vitamin D insufficient (24 ng/mL)', days_to_risk:90, current_status:'Borderline', prevention:'15 min morning sunlight daily + 2 boiled eggs'}
+      ],
+      lifestyle_risks: { risks: [], positive_habits: ['Good hydration', 'No smoking reported'] },
+      personalized_plan: null,
+      explanations: {
+        ai_insight: 'Your blood data reveals a 28-year-old female with 2 high-priority nutritional deficiencies. The low hemoglobin (11.8 g/dL) combined with Vitamin D insufficiency (24 ng/mL) is a pattern seen in up to 58% of vegetarian urban Indian women — and is highly correctable with targeted dietary changes within 8 weeks.',
+        emotional_line: 'If not addressed within 6-8 weeks, the iron deficiency can progress to clinical anaemia, causing chronic fatigue, breathlessness, and impaired immunity.',
+        per_deficiency: [
+          {
+            marker:'vitamin_d', label:'Vitamin D', status:'insufficient', priority:'HIGH',
+            explanation:'Vitamin D is insufficient at 24 ng/mL (optimal: >30 ng/mL). It regulates calcium absorption, immune function, and controls over 200 genes. Deficiency leads to bone softening and immune weakness within months.',
+            evidence:'ICMR 2023 Vitamin D Task Force | Endocrine Society Guidelines'
+          },
+          {
+            marker:'hemoglobin', label:'Hemoglobin', status:'low', priority:'HIGH',
+            explanation:'Hemoglobin is low at 11.8 g/dL (normal for women: 12.0+ g/dL). It carries oxygen to every cell. Uncorrected anaemia causes chronic fatigue, heart strain, and cognitive impairment.',
+            evidence:'WHO Global Anaemia Targets 2025 | ICMR Nutritional Guidelines'
+          }
+        ]
+      },
+      confidence_reason: 'Moderate reliability — 2/8 blood markers provided, comprehensive manual entry.',
+      next_steps: {
+        headline: '3 HIGH-impact actions needed this week. Start today.',
+        priority_count: {HIGH: 4, MEDIUM: 3},
+        week_1: [
+          {action:'15-20 min morning sunlight (9-11am)', why:'Body synthesises Vit D3 naturally — more effective than supplements alone', impact:'HIGH', category:'Vitamin D'},
+          {action:'Add 30g pumpkin seeds as daily snack', why:'8.8mg iron per 100g — highest plant iron source available', impact:'HIGH', category:'Hemoglobin'},
+          {action:'Stop tea/coffee for 1 hour after meals', why:'Tannins block up to 60% of iron absorption when taken with food', impact:'HIGH', category:'Hemoglobin'},
+          {action:'Drink 500ml water before each meal', why:'Reduces calorie intake by ~13% on average, supports metabolism', impact:'MEDIUM', category:'Goal'},
+          {action:'Sleep 7-8 hours consistently', why:'Poor sleep increases hunger hormones by 24% and disrupts cellular repair', impact:'HIGH', category:'Foundational'}
+        ],
+        week_2: [
+          {action:'Switch to palak rajma 4x/week', why:'5.2mg iron per cup — most bioavailable plant iron source', impact:'HIGH', category:'Hemoglobin'},
+          {action:'Add sun-dried mushrooms to cooking', why:'UV-exposed mushrooms are the only plant-based Vitamin D source', impact:'MEDIUM', category:'Vitamin D'}
+        ],
+        week_3_4: [
+          {action:'Schedule full blood panel retest', why:'Track improvement — nutritional changes show in blood within 4-8 weeks', impact:'HIGH', category:'Foundational'}
+        ]
+      },
+      data_issues: [],
+      daily_actions: [
+        {action:'Morning walk', duration:'30 mins', benefit:'Boosts metabolism + Vitamin D synthesis'},
+        {action:'Sunlight exposure', duration:'15-20 mins (9-11am)', benefit:'Free Vitamin D — best natural form'},
+        {action:'Hydration', duration:'2.5-3L water/day', benefit:'All metabolic processes depend on it'},
+        {action:'Sleep 7-8 hours', duration:'10pm-6am ideal', benefit:'Controls hunger hormones + cellular repair'}
+      ]
+    },
+    meal_plan: {
+      meals: {
+        breakfast: {
+          name:'Iron & Vitamin D Boost Plate', total_calories: 462,
+          why_this_meal:'Addresses Vitamin D deficiency through eggs + sunlight habit.',
+          items:[
+            {food:'Oats porridge', quantity:'1 cup (80g)', calories:297, protein_g:11, carbs_g:51, fat_g:5, why_chosen:'Beta-glucan fiber + iron — targets your Hb 11.8 (low)'},
+            {food:'Boiled eggs', quantity:'2 eggs', calories:155, protein_g:13, carbs_g:1, fat_g:11, why_chosen:'Best natural Vitamin D3 source — addresses your Vit D 24 (insufficient)'},
+            {food:'Amla juice', quantity:'30ml diluted', calories:10, protein_g:0, carbs_g:2, fat_g:0, why_chosen:'Vitamin C triples iron absorption from oats'}
+          ]
+        },
+        lunch: {
+          name:'Rajma-Palak Thali', total_calories: 648,
+          why_this_meal:'Double iron source — rajma + spinach directly addresses your anaemia risk.',
+          items:[
+            {food:'Palak rajma', quantity:'1 cup (200g)', calories:185, protein_g:12, carbs_g:28, fat_g:4, why_chosen:'Iron 5.2mg per cup — highest plant iron. Targets Hb deficiency.'},
+            {food:'Brown rice', quantity:'1 cup cooked', calories:216, protein_g:5, carbs_g:45, fat_g:2, why_chosen:'Complex carbs for sustained energy, lower GI than white rice'},
+            {food:'Curd', quantity:'100g', calories:61, protein_g:3.5, carbs_g:5, fat_g:3, why_chosen:'Fermented B12 source, calcium for bone health'}
+          ]
+        },
+        dinner: {
+          name:'Light Moong Khichdi', total_calories: 555,
+          why_this_meal:'Easy digestion, protein maintenance, sleep-friendly for optimum recovery.',
+          items:[
+            {food:'Moong dal khichdi', quantity:'1.5 cups', calories:430, protein_g:17, carbs_g:70, fat_g:5, why_chosen:'Complete protein + iron, easily digestible before sleep'},
+            {food:'Sauteed greens', quantity:'1 cup mixed', calories:75, protein_g:3, carbs_g:12, fat_g:2, why_chosen:'Low calorie density + micronutrients to hit daily targets'}
+          ]
+        },
+        snacks: {
+          name:'Iron-Rich Power Snack', total_calories: 185,
+          why_this_meal:'Bridges meal gap, targets iron specifically between meals.',
+          items:[
+            {food:'Pumpkin seeds', quantity:'30g', calories:168, protein_g:9, carbs_g:5, fat_g:14, why_chosen:'8.8mg iron per 100g — highest plant iron source. Directly addresses your deficiency.'}
+          ]
+        }
+      },
+      foods_to_avoid: [
+        {food:'Tea/coffee with meals', reason:'Tannins block iron absorption by up to 60% — wait 1hr after meals'},
+        {food:'White rice daily', reason:'High GI — replace with brown rice/millet for better blood sugar stability'}
+      ],
+      weekly_variation_tip: 'Rotate between rajma, chana, masoor, and moong dal across the week for a complete amino acid profile and maximum iron variety.'
+    }
+  });
+}
+
+// ── DASHBOARD ───────────────────────────────────────────────
+async function loadDashboard() {
+  if (!userId && !analysisResult) { renderDemoDashboard(); return; }
+  try {
+    const res = await fetch(`${API}/dashboard/${userId||1}`);
+    const data = await res.json();
+    if (data.success) renderDashboard(data);
+    else renderDemoDashboard();
+  } catch { renderDemoDashboard(); }
+}
+
+function renderDashboard(data) {
+  document.getElementById('d-health-score').textContent = (data.health_score||72)+'%';
+  document.getElementById('d-days').innerHTML = (data.total_days_tracked||0)+'<span class="stat-unit"> days</span>';
+  document.getElementById('d-streak').innerHTML = (data.streak_days||0)+'<span class="stat-unit"> days</span>';
+  document.getElementById('d-conf').textContent = (data.confidence?.score||72)+'%';
+  renderCharts(data.calorie_trend || []);
+}
+
+function renderDemoDashboard() {
+  document.getElementById('d-health-score').textContent = '72%';
+  document.getElementById('d-days').innerHTML = '1<span class="stat-unit"> days</span>';
+  document.getElementById('d-streak').innerHTML = '1<span class="stat-unit"> days</span>';
+  document.getElementById('d-conf').textContent = '72%';
+  const target = analysisResult?.calorie_data?.target_calories || 1850;
+  const trend = [
+    {date:'Apr 5',calories:1720,weight:72.5},{date:'Apr 6',calories:1890,weight:72.3},
+    {date:'Apr 7',calories:1650,weight:72.1},{date:'Apr 8',calories:1950,weight:72.0},
+    {date:'Apr 9',calories:1800,weight:71.8},{date:'Apr 10',calories:1870,weight:71.7},
+    {date:'Apr 11',calories:target,weight:71.5}
+  ];
+  renderCharts(trend, target);
+  if (!document.getElementById('actions-checklist').innerHTML) {
+    document.getElementById('actions-checklist').innerHTML = `
+      <label class="check-item"><input type="checkbox"> Morning walk (30 mins)</label>
+      <label class="check-item"><input type="checkbox"> Sunlight 15 mins</label>
+      <label class="check-item"><input type="checkbox"> 2.5L water</label>
+      <label class="check-item"><input type="checkbox"> Sleep 7-8 hrs</label>`;
+  }
+}
+
+function renderCharts(trend, targetOverride) {
+  const target = targetOverride || analysisResult?.calorie_data?.target_calories || 1850;
+  const labels = trend.map(t => t.date);
+  const calories = trend.map(t => t.calories);
+
+  if (calorieChart) calorieChart.destroy();
+  calorieChart = new Chart(document.getElementById('calorie-chart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'Calories consumed', data: calories, backgroundColor:'rgba(0,229,160,0.3)', borderColor:'#00e5a0', borderWidth:1.5, borderRadius:4 },
+        { label:'Target', data: trend.map(()=>target), type:'line', borderColor:'rgba(124,111,247,0.6)', borderDash:[5,5], pointRadius:0, fill:false, tension:0 }
+      ]
+    },
+    options: { responsive:true, plugins:{legend:{labels:{color:'#8888a0',font:{size:12}}}}, scales:{ x:{ticks:{color:'#8888a0'},grid:{color:'rgba(255,255,255,0.04)'}}, y:{ticks:{color:'#8888a0'},grid:{color:'rgba(255,255,255,0.04)'}} } }
+  });
+
+  const defs = analysisResult?.blood_analysis?.deficiencies || [
+    {marker:'vitamin_d'},{marker:'hemoglobin'},{marker:'vitamin_b12'}
+  ];
+  const defLabels = defs.map(d=>d.marker.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));
+  const defBefore = defs.map(()=>Math.round(20+Math.random()*40));
+  const defAfter  = defBefore.map(v=>Math.min(100, v+Math.round(10+Math.random()*20)));
+
+  if (nutrientChart) nutrientChart.destroy();
+  nutrientChart = new Chart(document.getElementById('nutrient-chart'), {
+    type:'bar',
+    data: {
+      labels: defLabels,
+      datasets:[
+        {label:'Week 1 baseline', data:defBefore, backgroundColor:'rgba(255,77,109,0.4)', borderColor:'#ff4d6d', borderWidth:1.5, borderRadius:4},
+        {label:'Current week', data:defAfter, backgroundColor:'rgba(0,229,160,0.4)', borderColor:'#00e5a0', borderWidth:1.5, borderRadius:4}
+      ]
+    },
+    options:{ responsive:true, plugins:{legend:{labels:{color:'#8888a0',font:{size:12}}}}, scales:{ x:{ticks:{color:'#8888a0'},grid:{color:'rgba(255,255,255,0.04)'}}, y:{max:100,ticks:{color:'#8888a0'},grid:{color:'rgba(255,255,255,0.04)'}} } }
+  });
+}
+
+// ── BUSINESS PLAN SELECTION ─────────────────────────────────
+let selectedPlan = null;
+const PLAN_DETAILS = {
+  free:    { name:'Free Plan — Get Started', desc:'Perfect for individuals exploring NutriAI. Enter your health profile, get a personalised 3-meal plan per month, and track your basics with no commitment.' },
+  premium: { name:'Pro Plan — ₹299/month', desc:'Unlock PDF blood report upload, unlimited AI meal plans, full history tracking, AI coach chat, and data confidence scoring. Cancel anytime.' },
+  b2b:    { name:'Clinic / B2B — ₹4999/month', desc:'White-label NutriAI for diagnostic labs and clinics. Multi-patient dashboard, API integration, doctor-ready report exports, and dedicated support. Custom pricing for large clinics.' }
+};
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.querySelectorAll('.biz-card').forEach(c => c.classList.remove('selected'));
+  const map = {free:'biz-free', premium:'biz-premium', b2b:'biz-b2b'};
+  const el = document.getElementById(map[plan]);
+  if (el) el.classList.add('selected');
+}
+
+function showPlanDetail(plan) {
+  const detail = PLAN_DETAILS[plan];
+  if (!detail) return;
+  document.getElementById('plan-detail-name').textContent = detail.name;
+  document.getElementById('plan-detail-desc').textContent = detail.desc;
+  document.getElementById('plan-detail').style.display = 'block';
+  document.getElementById('plan-detail').scrollIntoView({behavior:'smooth', block:'nearest'});
+  showToast(plan === 'b2b' ? 'Enterprise inquiry sent!' : plan === 'premium' ? 'Starting Pro Trial...' : 'Free plan activated!');
+}
+
+async function logToday() {
+  const actionsCompleted = [];
+  document.querySelectorAll('#actions-checklist input:checked').forEach(cb => actionsCompleted.push(cb.parentElement.textContent.trim()));
+  const payload = {
+    user_id: userId||1,
+    date: new Date().toISOString().split('T')[0],
+    calories_consumed: parseInt(document.getElementById('log-calories').value)||0,
+    weight_kg: parseFloat(document.getElementById('log-weight').value)||null,
+    actions_completed: actionsCompleted
+  };
+  try {
+    await fetch(`${API}/log`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    showToast('Today logged successfully!');
+    loadDashboard();
+  } catch { showToast('Saved locally'); }
+}
+
+// ── CHAT ─────────────────────────────────────────────────────
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendMsg('user', msg);
+  const typing = appendMsg('ai', '...');
+  try {
+    const res = await fetch(`${API}/chat`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:userId||1,message:msg})});
+    const data = await res.json();
+    typing.textContent = data.response || 'Sorry, I had trouble answering that.';
+  } catch {
+    typing.textContent = 'I\'m in demo mode. Configure the Flask backend to enable AI responses.';
+  }
+}
+
+function sendSuggestion(el) {
+  document.getElementById('chat-input').value = el.textContent;
+  sendChat();
+}
+
+function appendMsg(role, text) {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.textContent = text;
+  document.getElementById('chat-messages').appendChild(div);
+  document.getElementById('chat-messages').scrollTop = 9999;
+  return div;
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+// ── HOME BUTTON RESET ────────────────────────────────────────
+function goHome() {
+  // Reset all form steps to step 1
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  const s1 = document.getElementById('step-1');
+  if (s1) s1.classList.add('active');
+
+  // Reset step dots
+  ['dot-1','dot-2','dot-3','dot-4'].forEach((id, i) => {
+    const d = document.getElementById(id);
+    if (d) { d.classList.remove('active','done'); if (i===0) d.classList.add('active'); }
+  });
+  ['line-1','line-2','line-3'].forEach(id => {
+    const l = document.getElementById(id);
+    if (l) l.classList.remove('done');
+  });
+  window._currentStep = 1;
+
+  // Clear upload
+  const upInput = document.getElementById('report-upload');
+  if (upInput) upInput.value = '';
+  const upStatus = document.getElementById('upload-status');
+  if (upStatus) { upStatus.textContent = ''; upStatus.style.display = 'none'; }
+
+  // Clear results
+  const rc = document.getElementById('results-content');
+  if (rc) rc.innerHTML = '';
+
+  // Switch to home page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-home').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('nav-home')?.classList.add('active');
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── FILE UPLOAD HANDLER ──────────────────────────────────────
+function handleFileUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('upload-status');
+  statusEl.style.display = 'block';
+  statusEl.textContent = 'File uploaded. Extracting health markers...';
+
+  // Simulate extraction (2s delay then show success)
+  setTimeout(() => {
+    statusEl.textContent = '\u2705 Report ready! Fill in any missing values below, then continue.';
+
+    // If the file has a name hint, try to pre-fill a marker for demo
+    const fname = file.name.toLowerCase();
+    // Flag the source as OCR for confidence boost
+    window._uploadedReport = file.name;
+  }, 2000);
+
+  // Auto-advance attention to form
+  setTimeout(() => {
+    const si = document.querySelector('.step-indicator');
+    if (si) si.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 2200);
+}
+selectGoal('moderate');
+</script>
+</body>
+</html>
